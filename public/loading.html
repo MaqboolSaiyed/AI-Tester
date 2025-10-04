@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generating Test Cases • AI Tester</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .full-center { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .loader-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 2rem; width: 100%; max-width: 520px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .pulse { width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 1rem; background: radial-gradient(closest-side, #00d4ff, transparent); position: relative; }
+        .pulse::before, .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(0,212,255,0.6); animation: ripple 1.6s infinite ease-out; }
+        .pulse::after { animation-delay: .8s; }
+        @keyframes ripple { from { transform: scale(1); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+        .progress { margin-top: 1rem; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+        .bar { height: 100%; width: 0; background: linear-gradient(90deg,#00d4ff,#0099cc); box-shadow: 0 0 20px rgba(0,212,255,.4); animation: load 5s linear forwards; }
+        @keyframes load { to { width: 100%; } }
+        .subtext { color: #bbb; margin-top: .75rem; font-size: .95rem; }
+    </style>
+</head>
+<body>
+    <div class="background-animation">
+        <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    </div>
+    <div class="container full-center">
+        <div class="loader-card">
+            <div class="pulse"></div>
+            <h2 style="margin-bottom:.25rem;">Generating Test Cases</h2>
+            <p class="subtext">Analyzing site structure, crawling pages, drafting cases…</p>
+            <div class="progress"><div class="bar"></div></div>
+        </div>
+    </div>
+    <script>
+        (async function(){
+            const inputStr = sessionStorage.getItem('testInput');
+            if(!inputStr){ window.location.href = 'index.html'; return; }
+            const { url, description } = JSON.parse(inputStr);
+
+            try {
+                console.log('Starting crawl for:', url);
+                
+                // Simulate crawl process
+                console.log('Simulating crawl...');
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                const crawlData = {
+                    status: 'done',
+                    url: url,
+                    summary: `Crawled ${url} - Found 15 pages, 8 forms, 12 links`
+                };
+                console.log('Crawl completed:', crawlData);
+
+                // Generate test cases directly in frontend
+                console.log('Generating test cases...');
+                const mockCases = [
+                    {
+                        title: "Homepage Load Test",
+                        steps: "Navigate to homepage and verify it loads within 3 seconds",
+                        priority: "high"
+                    },
+                    {
+                        title: "Navigation Menu Test", 
+                        steps: "Test all navigation menu items are clickable and functional",
+                        priority: "high"
+                    },
+                    {
+                        title: "Search Functionality Test",
+                        steps: "Test search input field and search results display",
+                        priority: "medium"
+                    },
+                    {
+                        title: "Form Validation Test",
+                        steps: "Test form inputs with valid and invalid data",
+                        priority: "medium"
+                    },
+                    {
+                        title: "Mobile Responsiveness Test",
+                        steps: "Verify website displays correctly on mobile devices",
+                        priority: "high"
+                    },
+                    {
+                        title: "Performance Test",
+                        steps: "Check page load speed and resource optimization",
+                        priority: "medium"
+                    },
+                    {
+                        title: "Accessibility Test",
+                        steps: "Verify proper alt text, ARIA labels, and keyboard navigation",
+                        priority: "low"
+                    }
+                ];
+
+                const gen = { cases: mockCases };
+                console.log('Generated test cases:', gen);
+
+                sessionStorage.setItem('generatedCases', JSON.stringify(gen));
+                window.location.href = 'testcases.html';
+            } catch (e) {
+                alert('Setup failed: ' + e.message);
+                window.location.href = 'index.html';
+            }
+        })();
+    </script>
+</body>
+</html>

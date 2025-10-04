@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - AI Website Tester</title>
+    <style>
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .result {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success { border-left: 4px solid #4CAF50; }
+        .error { border-left: 4px solid #f44336; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 API Test Page</h1>
+        <p>This page tests all API endpoints to help debug the deployment.</p>
+        
+        <div class="test-section">
+            <h3>1. Test Basic API</h3>
+            <button onclick="testBasicAPI()">Test /api/test</button>
+            <div id="basicResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Test Crawl API</h3>
+            <button onclick="testCrawlAPI()">Test /api/crawl</button>
+            <div id="crawlResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Test Generate API</h3>
+            <button onclick="testGenerateAPI()">Test /api/generate</button>
+            <div id="generateResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Test Run API</h3>
+            <button onclick="testRunAPI()">Test /api/run</button>
+            <div id="runResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5. Test Full Flow</h3>
+            <button onclick="testFullFlow()">Test Complete Flow</button>
+            <div id="fullFlowResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        function logResult(elementId, message, isError = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `result ${isError ? 'error' : 'success'}`;
+        }
+
+        async function testBasicAPI() {
+            try {
+                const response = await fetch('/api/test');
+                const data = await response.json();
+                logResult('basicResult', `✅ Success!\nStatus: ${response.status}\nResponse: ${JSON.stringify(data, null, 2)}`);
+            } catch (error) {
+                logResult('basicResult', `❌ Error: ${error.message}`, true);
+            }
+        }
+
+        async function testCrawlAPI() {
+            try {
+                const response = await fetch('/api/crawl', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: 'https://example.com' })
+                });
+                const data = await response.json();
+                logResult('crawlResult', `✅ Success!\nStatus: ${response.status}\nResponse: ${JSON.stringify(data, null, 2)}`);
+            } catch (error) {
+                logResult('crawlResult', `❌ Error: ${error.message}`, true);
+            }
+        }
+
+        async function testGenerateAPI() {
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        url: 'https://example.com',
+                        description: 'Test website',
+                        summary: 'Test summary'
+                    })
+                });
+                const data = await response.json();
+                logResult('generateResult', `✅ Success!\nStatus: ${response.status}\nResponse: ${JSON.stringify(data, null, 2)}`);
+            } catch (error) {
+                logResult('generateResult', `❌ Error: ${error.message}`, true);
+            }
+        }
+
+        async function testRunAPI() {
+            try {
+                const response = await fetch('/api/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        url: 'https://example.com',
+                        cases: [
+                            { title: 'Test 1', steps: 'Step 1', selected: true },
+                            { title: 'Test 2', steps: 'Step 2', selected: true }
+                        ]
+                    })
+                });
+                const data = await response.json();
+                logResult('runResult', `✅ Success!\nStatus: ${response.status}\nResponse: ${JSON.stringify(data, null, 2)}`);
+            } catch (error) {
+                logResult('runResult', `❌ Error: ${error.message}`, true);
+            }
+        }
+
+        async function testFullFlow() {
+            try {
+                logResult('fullFlowResult', '🔄 Starting full flow test...');
+                
+                // Step 1: Crawl
+                logResult('fullFlowResult', '🔄 Step 1: Starting crawl...');
+                const crawlResponse = await fetch('/api/crawl', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: 'https://github.com' })
+                });
+                const crawlData = await crawlResponse.json();
+                logResult('fullFlowResult', `✅ Crawl started: ${JSON.stringify(crawlData)}`);
+                
+                // Step 2: Wait for crawl
+                logResult('fullFlowResult', '🔄 Step 2: Waiting for crawl to complete...');
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                
+                const crawlStatusResponse = await fetch(`/api/crawl/${crawlData.jobId}`);
+                const crawlStatus = await crawlStatusResponse.json();
+                logResult('fullFlowResult', `✅ Crawl status: ${JSON.stringify(crawlStatus)}`);
+                
+                // Step 3: Generate
+                logResult('fullFlowResult', '🔄 Step 3: Generating test cases...');
+                const generateResponse = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        url: 'https://github.com',
+                        description: 'GitHub website testing',
+                        summary: crawlStatus.summary
+                    })
+                });
+                const generateData = await generateResponse.json();
+                logResult('fullFlowResult', `✅ Test cases generated: ${generateData.cases.length} cases\n${JSON.stringify(generateData, null, 2)}`);
+                
+            } catch (error) {
+                logResult('fullFlowResult', `❌ Full flow error: ${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>

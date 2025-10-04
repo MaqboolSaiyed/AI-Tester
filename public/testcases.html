@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Test Cases • AI Tester</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .page { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+        .header-row { display:flex; align-items:center; justify-content: space-between; margin-bottom: 1rem; }
+        .pill { background: rgba(0,212,255,.12); color:#00d4ff; padding:.35rem .7rem; border-radius:999px; font-size:.85rem; }
+        .grid { display:grid; grid-template-columns: 1fr; gap:1.25rem; max-width: 800px; margin: 0 auto; }
+        .case { background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 1.5rem; display:flex; flex-direction:column; gap:1rem; transition: all 0.3s ease; }
+        .case:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-2px); }
+        .case input[type="text"] { width:100%; background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:10px; color:#fff; padding:.8rem 1rem; font-family:inherit; font-size:1rem; font-weight:600; outline:none; transition: all 0.3s ease; }
+        .case input[type="text"]:focus { border-color: rgba(0,212,255,0.5); box-shadow: 0 0 0 3px rgba(0,212,255,0.1); }
+        .case textarea { width:100%; background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:10px; color:#fff; padding:.8rem 1rem; font-family:inherit; font-size:.9rem; outline:none; min-height: 100px; resize: vertical; transition: all 0.3s ease; }
+        .case textarea:focus { border-color: rgba(0,212,255,0.5); box-shadow: 0 0 0 3px rgba(0,212,255,0.1); }
+        .case .row { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:.5rem; }
+        .toggle { display:flex; align-items:center; gap:.75rem; cursor:pointer; user-select:none; font-weight:500; }
+        .toggle input { accent-color:#00d4ff; transform: scale(1.2); }
+        .priority { font-size:.8rem; padding:.3rem .6rem; border-radius:20px; font-weight:600; }
+        .priority.P0 { background: rgba(255,68,68,0.2); color: #ff6666; }
+        .priority.P1 { background: rgba(255,165,0,0.2); color: #ffa500; }
+        .priority.P2 { background: rgba(0,212,255,0.2); color: #00d4ff; }
+        .actions { display:flex; gap:.75rem; justify-content:flex-end; margin-top: 1.25rem; }
+        .btn { border:none; border-radius:10px; padding:.8rem 1.2rem; font-weight:600; cursor:pointer; transition:.2s; }
+        .btn.secondary { background: rgba(255,255,255,.1); color:#fff; }
+        .btn.primary { background: linear-gradient(45deg,#00d4ff,#0099cc); color:#fff; box-shadow: 0 6px 18px rgba(0,212,255,.25); }
+        .btn.primary:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div class="background-animation">
+        <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    </div>
+    <div class="container">
+        <div class="page">
+            <div class="header-row">
+                <h1 class="logo" style="font-size:2rem;margin:0;cursor: pointer;" onclick="window.location.href='index.html'"><span class="logo-text">AI</span><span class="logo-accent">Tester</span></h1>
+                <span class="pill" id="targetUrl"></span>
+            </div>
+            <p class="tagline" style="margin-bottom:1.25rem;">Review and edit the generated test cases. Select which to run.</p>
+            <div class="grid" id="casesGrid"></div>
+            <div class="actions">
+                <button class="btn secondary" id="backBtn">Back</button>
+                <button class="btn primary" id="beginBtn">Begin Testing</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const input = sessionStorage.getItem('testInput');
+        if(!input){ window.location.href = 'index.html'; }
+        const { url, description } = input ? JSON.parse(input) : { url: '', description: '' };
+        document.getElementById('targetUrl').textContent = url;
+
+        // Load generated cases from backend result
+        const gen = JSON.parse(sessionStorage.getItem('generatedCases') || '{}');
+        const seed = Array.isArray(gen.cases) && gen.cases.length ? gen.cases.map((c, idx)=>({
+            id: c.id || `tc-${idx+1}`,
+            title: c.title || 'Untitled case',
+            priority: c.priority || 'P1',
+            steps: c.steps || '',
+            selected: true
+        })) : [];
+
+        const grid = document.getElementById('casesGrid');
+        seed.forEach((c, idx)=>{
+            const el = document.createElement('div');
+            el.className = 'case';
+            el.innerHTML = `
+                <div class="row">
+                    <input type="text" value="${c.title}" placeholder="Test case title">
+                    <div style="display:flex; align-items:center; gap:1rem;">
+                        <span class="priority ${c.priority}">${c.priority}</span>
+                        <label class="toggle"><input type="checkbox" ${c.selected? 'checked':''}> Select</label>
+                    </div>
+                </div>
+                <textarea placeholder="Test steps and actions...">${c.steps}</textarea>
+            `;
+            grid.appendChild(el);
+        });
+
+        document.getElementById('backBtn').onclick = ()=>{ history.back(); };
+        document.getElementById('beginBtn').onclick = async ()=>{
+            const chosen = Array.from(document.querySelectorAll('.case')).map(el=>({
+                title: el.querySelector('input').value.trim(),
+                steps: el.querySelector('textarea').value.trim(),
+                selected: el.querySelector('input[type="checkbox"]').checked
+            })).filter(c=>c.title && c.steps && c.selected);
+            sessionStorage.setItem('selectedCases', JSON.stringify(chosen));
+
+            try {
+                // Simulate test run start
+                const runJobId = 'run_' + Date.now();
+                sessionStorage.setItem('runJobId', runJobId);
+                
+                // Store the test cases for the testing page
+                sessionStorage.setItem('selectedTestCases', JSON.stringify(chosen));
+                
+                console.log('Starting test run with job ID:', runJobId);
+                window.location.href = 'testing.html';
+            } catch (e) {
+                alert('Failed to start tests: ' + e.message);
+            }
+        };
+    </script>
+</body>
+</html>

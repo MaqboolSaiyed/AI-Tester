@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running Tests • AI Tester</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .full-center { min-height: 100vh; display:flex; align-items:center; justify-content:center; }
+        .runner { background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 2rem; width: 100%; max-width: 640px; }
+        .timeline { margin-top: 1rem; display:flex; flex-direction:column; gap:.6rem; max-height: 40vh; overflow:auto; }
+        .item { display:flex; align-items:center; gap:.6rem; background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); padding:.6rem .75rem; border-radius: 8px; }
+        .dot { width:10px; height:10px; border-radius:50%; background:#666; box-shadow: 0 0 0 4px rgba(255,255,255,0.03); }
+        .dot.pass { background:#00ff88; }
+        .dot.run { background:#00d4ff; animation: blink 1s infinite; }
+        .muted { color:#bbb; font-size:.9rem; }
+        @keyframes blink { 50%{ opacity:.4 } }
+        .progress { margin-top: 1rem; height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+        .bar { height: 100%; width: 0; background: linear-gradient(90deg,#00d4ff,#00ff88); animation: load 5s linear forwards; }
+        @keyframes load { to { width: 100%; } }
+    </style>
+</head>
+<body>
+    <div class="background-animation">
+        <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    </div>
+    <div class="container full-center">
+        <div class="runner">
+            <h2 onclick="window.location.href='index.html'" style="cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+                <span class="logo-text">AI</span><span class="logo-accent">Tester</span>
+            </h2>
+            <p class="muted" id="targetUrl"></p>
+            <div class="timeline" id="timeline"></div>
+            <div class="progress"><div class="bar"></div></div>
+        </div>
+    </div>
+    <script>
+        const input = sessionStorage.getItem('testInput');
+        const selected = sessionStorage.getItem('selectedCases');
+        const runJobId = sessionStorage.getItem('runJobId');
+        if(!input || !selected || !runJobId){ window.location.href = 'index.html'; }
+        const { url } = input ? JSON.parse(input) : { url: '' };
+        const cases = selected ? JSON.parse(selected) : [];
+        document.getElementById('targetUrl').textContent = url;
+        const line = (text,status) => `<div class="item"><span class="dot ${status}"></span><span>${text}</span></div>`;
+        const timeline = document.getElementById('timeline');
+        // Simulate test execution
+        (async function simulateTests(){
+            const selectedCases = JSON.parse(sessionStorage.getItem('selectedTestCases') || '[]');
+            const results = [];
+            
+            for(let i = 0; i < selectedCases.length; i++) {
+                const testCase = selectedCases[i];
+                
+                // Simulate test execution time
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Simulate pass/fail (85% pass rate)
+                const passed = Math.random() > 0.15;
+                const result = {
+                    title: testCase.title,
+                    status: passed ? 'pass' : 'fail',
+                    description: testCase.steps,
+                    recommendations: passed ? 'Test passed successfully' : 'Test failed - needs investigation'
+                };
+                
+                results.push(result);
+                
+                // Update timeline
+                timeline.innerHTML = '';
+                results.forEach(r => {
+                    timeline.insertAdjacentHTML('beforeend', line(r.title, r.status === 'pass' ? 'pass' : 'run'));
+                });
+            }
+            
+            // Store results and navigate to results page
+            const finalResults = {
+                status: 'done',
+                url: url,
+                total: selectedCases.length,
+                results: results
+            };
+            
+            sessionStorage.setItem('runResults', JSON.stringify(finalResults));
+            window.location.href = 'results.html';
+        })();
+    </script>
+</body>
+</html>

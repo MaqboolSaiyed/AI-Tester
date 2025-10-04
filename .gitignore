@@ -1,0 +1,50 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Environment / secrets
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Builds / Dist
+/dist/
+/build/
+.out/
+.next/
+.vercel/
+
+# Python
+venv/
+.envrc
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.python-version
+
+# Cache
+.cache/
+.tmp/
+.temp/
+
+# Coverage
+coverage/
+.coverage
+
+# Misc
+*.swp
+*.swo

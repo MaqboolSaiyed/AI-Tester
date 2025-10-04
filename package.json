@@ -1,0 +1,42 @@
+{
+  "name": "ai-website-tester",
+  "version": "1.0.0",
+  "description": "AI-powered website testing platform with automated test case generation and execution",
+  "main": "backend/src/app.js",
+  "scripts": {
+    "start": "node backend/src/app.js",
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:frontend": "cd frontend && npm start",
+    "dev:backend": "cd backend && npm run dev",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install",
+    "build": "echo 'No build step required for this project'",
+    "test": "cd backend && npm test"
+  },
+  "keywords": [
+    "ai",
+    "website",
+    "testing",
+    "automation",
+    "gemini",
+    "vercel",
+    "nodejs",
+    "express"
+  ],
+  "author": "AI Tester Team",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.11.3",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/ai-website-tester.git"
+  },
+  "homepage": "https://ai-website-tester.vercel.app"
+}

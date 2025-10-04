@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Website Tester</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-animation">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="logo" onclick="window.location.href='index.html'" style="cursor: pointer;">
+                <span class="logo-text">AI</span>
+                <span class="logo-accent">Tester</span>
+            </h1>
+            <p class="tagline">Intelligent Website Testing & Analysis</p>
+        </header>
+
+        <main class="main-content">
+            <div class="search-container">
+                <div class="search-box" id="searchBox">
+                    <div class="search-input-container">
+                        <input 
+                            type="url" 
+                            id="websiteUrl" 
+                            placeholder="Enter website URL to test..."
+                            class="search-input"
+                        >
+                        <button class="search-btn" id="searchBtn">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="urlError" class="url-error" style="display:none;">Invalid URL. Please recheck the URL format.</div>
+                    
+                    <div class="description-container" id="descriptionContainer">
+                        <div class="description-help">
+                            <h4>💡 Testing Suggestions</h4>
+                            <p>Describe what you want to test, or leave blank for comprehensive testing:</p>
+                            <ul>
+                                <li><strong>Specific features:</strong> "Test the search functionality, user login, and shopping cart"</li>
+                                <li><strong>User flows:</strong> "Test the complete checkout process from product selection to payment"</li>
+                                <li><strong>Performance:</strong> "Test page load times and mobile responsiveness"</li>
+                                <li><strong>Accessibility:</strong> "Test keyboard navigation and screen reader compatibility"</li>
+                                <li><strong>Security:</strong> "Test form validation and authentication flows"</li>
+                            </ul>
+                            <p><em>If no description provided, we'll generate 5-7 comprehensive test cases covering navigation, search, forms, responsiveness, and performance.</em></p>
+                        </div>
+                        <textarea 
+                            id="testDescription" 
+                            placeholder="Describe what you want to test on this website... (optional - leave blank for comprehensive testing)"
+                            class="description-input"
+                        ></textarea>
+                        <button class="test-btn" id="testBtn">
+                            <span class="btn-text">Run AI Tests</span>
+                            <div class="btn-loader"></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Smart Analysis</h3>
+                    <p>AI-powered website scanning and analysis</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Auto Testing</h3>
+                    <p>Automated test case generation and execution</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Detailed Reports</h3>
+                    <p>Comprehensive testing results and insights</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 AI Tester. Powered by advanced AI technology.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
